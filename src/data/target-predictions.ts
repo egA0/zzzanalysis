@@ -6,6 +6,7 @@ import type {
 } from "../domain/types";
 import { formatDate } from "../domain/date";
 import { currentVersion, futureVersionProjections } from "./version-resources";
+import { localizeBannerName } from "./banner-history";
 
 export type TargetCatalogEntry = {
   name: string;
@@ -25,6 +26,7 @@ export type TargetVersionPrediction = {
   confidence: "high" | "medium" | "low";
   reason: string;
   kind: "rerun" | "debut";
+  banner?: Banner;
 };
 
 const day = (value: string) =>
@@ -75,7 +77,7 @@ export const targetCatalog = (
     const first = sorted[0];
     const latest = sorted.at(-1);
     const latestStart = latest?.start ?? announced?.announcedAt ?? asOf;
-    const isAnnounced = Boolean(announced) || latestStart > asOf;
+    const isAnnounced = !first || first.start > asOf;
     grouped.set(key, {
       name,
       channel,
@@ -107,12 +109,12 @@ export const targetCatalog = (
     }
   }
   for (const announced of data.announcedCharacters) {
+    const name = localizeBannerName(announced.name);
     put(
-      announced.name,
+      name,
       "agent",
       data.banners.filter(
-        (banner) =>
-          banner.channel === "agent" && banner.featured === announced.name,
+        (banner) => banner.channel === "agent" && banner.featured === name,
       ),
       announced,
     );
@@ -137,22 +139,26 @@ export const targetPredictions = (
   asOf = today(),
 ): TargetVersionPrediction[] => {
   const entry = targetCatalog(data, asOf).find(
-    (item) => item.name === name && item.channel === channel,
+    (item) =>
+      item.name === localizeBannerName(name) && item.channel === channel,
   );
   if (!entry) return [];
   const slots = upcomingVersions(data, 24);
   const existingUpcoming = entry.history
-    .filter((banner) => banner.start >= asOf && banner.version)
+    .filter(
+      (banner) =>
+        banner.end >= asOf && banner.version && banner.kind !== "special",
+    )
     .sort((a, b) => a.start.localeCompare(b.start));
   if (existingUpcoming.length) {
-    const debut = entry.history.every((banner) => banner.start >= asOf);
     return existingUpcoming.slice(0, count).map((banner, index) => ({
+      banner,
       version: banner.version,
       phase: banner.phase === 2 ? 2 : 1,
       probability: Math.max(0.01, 0.99 - index * 0.08),
       confidence: banner.official ? "high" : "medium",
       reason: banner.official ? "官方已公布卡池" : "已收录的未来卡池记录",
-      kind: debut ? ("debut" as const) : ("rerun" as const),
+      kind: banner.kind === "debut" ? ("debut" as const) : ("rerun" as const),
     }));
   }
   if (entry.announced?.expectedVersion) {
@@ -241,6 +247,19 @@ export const topTargetPrediction = (
   name: string,
   channel: Channel,
 ) => targetPredictions(data, name, channel, 1)[0] ?? null;
+
+export const predictionLabel = (prediction: TargetVersionPrediction) => {
+  const slot =
+    prediction.banner?.period === "version"
+      ? "全版本"
+      : `第 ${prediction.phase} 期`;
+  const schedule = prediction.banner
+    ? prediction.banner.official
+      ? "官方档期"
+      : "已收录档期"
+    : `${(prediction.probability * 100).toFixed(1)}% 预测`;
+  return `${prediction.version} ${slot} · ${schedule}`;
+};
 
 export const targetOptionLabel = (entry: TargetCatalogEntry) =>
   `${entry.name}${entry.status === "announced" ? "（已公布/未实装）" : ""}`;

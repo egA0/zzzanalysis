@@ -85,4 +85,4 @@ export const nextCatalogVersion = (version: string) => {
 };
 
 /** Bump when bundled banners, resources, or announced characters change. */
-export const bundledContentRevision = "2026-10-22.1";
+export const bundledContentRevision = "2026-12-01.1";

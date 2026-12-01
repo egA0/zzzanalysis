@@ -1,4 +1,9 @@
-import type { AppData, Banner, VersionResourceEntry } from "../domain/types";
+import type {
+  AppData,
+  Banner,
+  Income,
+  VersionResourceEntry,
+} from "../domain/types";
 import { formatDate } from "../domain/date";
 import {
   activeVersionForDate,
@@ -19,6 +24,21 @@ export const defaultActivityPulls =
   futureVersionDefaultPulls -
   ((defaultDailyFilm + defaultMonthlyFilm) * currentVersionDays) / 160;
 export const manualVersionResourceSourceId = "manual-version-resources";
+
+// The one-off income uses the earliest date all seven login rewards can be claimed.
+export const fullBroadcast34: Income = {
+  id: "official-3.4-seven-day-login",
+  name: "3.4 全新放送 · 七日登录奖励",
+  source: "https://zzz.mihoyo.com/news/167555",
+  category: "event",
+  amount: 10,
+  unit: "tape",
+  start: "2026-12-08",
+  end: "2027-01-12",
+  everyDays: 0,
+  certainty: "confirmed",
+  enabled: false,
+};
 
 /**
  * Version resources use manual activity rewards and monthly-pass settings.

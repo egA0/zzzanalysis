@@ -97,6 +97,8 @@ const names: Record<string, string> = {
   Roxy: "洛克茜",
   Fiona: "菲欧妮",
   Severian: "赛维里安",
+  "赛维里安·洛威尔": "赛维里安",
+  "菲欧妮·蕾法爱菈": "菲欧妮",
   "Nirvana Feather": "涅槃初翎",
   "Forbidden Cage": "禁罪囚笼",
   Yanagi: "柳",

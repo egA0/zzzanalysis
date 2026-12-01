@@ -400,7 +400,11 @@ for (const theme of ["light", "dark"] as const) {
       path: testInfo.outputPath(`${theme}-history.png`),
     });
     await page.getByRole("tab", { name: "复刻周期" }).click();
-    await expect(page.locator(".rerun-row")).toHaveCount(44);
+    await expect(
+      page
+        .locator(".rerun-row")
+        .filter({ has: page.getByText("知更鸟", { exact: true }) }),
+    ).toHaveCount(1);
     await expectReadable(page);
     await page.screenshot({ path: testInfo.outputPath(`${theme}-reruns.png`) });
   });

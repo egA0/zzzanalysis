@@ -29,7 +29,7 @@ export const bundledAnnouncedCharacters: AnnouncedCharacter[] = [
     sourceId: "official-character-announcements",
     sourceName: "HoYoverse / 绝区零官方角色介绍",
     sourceKind: "official",
-    note: "官方角色介绍页已公开角色资料；页面未给出可直接核验的公布日期；当前本地卡池记录尚未出现正式限时卡池。",
+    note: "官方角色介绍页已公开角色资料；页面未给出可直接核验的公布日期。",
   },
   {
     id: "official-fiona-profile",
@@ -40,7 +40,7 @@ export const bundledAnnouncedCharacters: AnnouncedCharacter[] = [
     sourceId: "official-character-announcements",
     sourceName: "HoYoverse / 绝区零官方角色介绍",
     sourceKind: "official",
-    note: "官方角色介绍页已公开角色资料；页面未给出可直接核验的公布日期；当前本地卡池记录尚未出现正式限时卡池。",
+    note: "官方角色介绍页已公开角色资料；页面未给出可直接核验的公布日期。",
   },
 ];
 

@@ -43,13 +43,18 @@ it("重叠卡池不重复计算收入，未来收入按截止日期累计", () =
 });
 it("官方登录奖励有条件且可单独计入", () => {
   const data = initialData();
-  const reward = data.incomes.find((x) => x.name.includes("七日登录奖励"))!;
+  const reward = data.incomes.find(
+    (x) => x.id === "official-3.4-seven-day-login",
+  )!;
   expect(reward.enabled).toBe(false);
-  expect(incomeUntil([reward], "2026-09-20", data.rules, false).confirmed).toBe(
+  expect(incomeUntil([reward], "2026-12-08", data.rules, false).confirmed).toBe(
     0,
   );
   reward.enabled = true;
-  expect(incomeUntil([reward], "2026-09-20", data.rules, false).confirmed).toBe(
+  expect(incomeUntil([reward], "2026-12-07", data.rules, false).confirmed).toBe(
+    0,
+  );
+  expect(incomeUntil([reward], "2026-12-08", data.rules, false).confirmed).toBe(
     10,
   );
 });

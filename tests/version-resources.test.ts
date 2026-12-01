@@ -72,7 +72,13 @@ it("日活和月卡按版本实时剩余天数计算，活动默认资源保持�
     currentVersion,
     currentVersionStart,
   );
-  const later = versionResourceView(data, currentVersion, "2026-11-01");
+  const laterDate = new Date(currentVersionStart + "T00:00:00Z");
+  laterDate.setUTCDate(laterDate.getUTCDate() + 11);
+  const later = versionResourceView(
+    data,
+    currentVersion,
+    laterDate.toISOString().slice(0, 10),
+  );
   expect(atStart.dailyActivityPulls).toBeCloseTo(
     (60 * currentVersionDays) / 160,
   );

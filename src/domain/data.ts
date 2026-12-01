@@ -9,9 +9,7 @@ import type {
   Target,
 } from "./types";
 import {
-  currentVersion,
-  currentVersionEnd,
-  currentVersionStart,
+  fullBroadcast34,
   estimatedVersionPullsUntil,
 } from "../data/version-resources";
 import { bundledBanners } from "../data/banner-history";
@@ -219,16 +217,13 @@ export const initialData = (): AppData => {
         certainty: "estimated",
         enabled: false,
       },
-      ...(bundledVersionCatalog.at(-2)
-        ? [
-            loginIncome(
-              bundledVersionCatalog.at(-2)!.version,
-              bundledVersionCatalog.at(-2)!.start,
-              bundledVersionCatalog.at(-2)!.end,
-            ),
-          ]
-        : []),
-      loginIncome(currentVersion, currentVersionStart, currentVersionEnd),
+      ...bundledVersionCatalog
+        .slice(-2)
+        .map(({ version, start, end }) =>
+          version === "3.4"
+            ? structuredClone(fullBroadcast34)
+            : loginIncome(version, start, end),
+        ),
     ],
     versionResources: structuredClone(bundledVersionResources),
     resourceProgress: {},

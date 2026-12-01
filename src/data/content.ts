@@ -2,6 +2,7 @@ import { bundledAnnouncedCharacters } from "./announced-characters";
 import { bannerHistorySourceId, bundledBanners } from "./banner-history";
 import {
   bundledVersionResources,
+  fullBroadcast34,
   manualVersionResourceSourceId,
 } from "./version-resources";
 import { bundledContentRevision } from "./version-catalog";
@@ -18,6 +19,8 @@ export { bundledContentRevision };
  * reintroduced by an upgrade.
  */
 export const syncBundledContent = (data: AppData): AppData => {
+  if (!data.incomes.some((income) => income.id === fullBroadcast34.id))
+    data.incomes.push(structuredClone(fullBroadcast34));
   const disabledBanners = new Set(data.bannerSync.disabledSourceIds);
   const bannerKeys = new Set(data.banners.map((banner) => banner.recordKey));
   for (const banner of bundledBanners) {

@@ -107,6 +107,7 @@ import {
 } from "../data/banner-history";
 import {
   futureVersionList,
+  predictionLabel,
   targetCatalog,
   targetOptionLabel,
   targetPredictions,
@@ -630,6 +631,30 @@ function VersionIncomePage({
   return (
     <>
       <Heading title="版本资源" />
+      {today() >= "2026-12-01" && today() <= "2027-02-24" && (
+        <section className="band">
+          <h2>3.4「长日终尽」登录奖励</h2>
+          <p>
+            12 月 2 日更新后，绳网等级达到 5
+            级、完成序章「兔与绳」并解锁活动即可参与。
+          </p>
+          <p>
+            「特别访客」可登录领取知更鸟一名，截止 2027 年 2 月 24 日
+            05:59。规划知更鸟时，只需填写还想抽取的数量。{" "}
+            <a
+              href="https://zzz.mihoyo.com/news/167550"
+              target="_blank"
+              rel="noreferrer"
+            >
+              活动公告 ↗
+            </a>
+          </p>
+          <p>
+            「全新放送」累计登录 7 天可领 10 盘加密母带，截止 2027 年 1 月 12 日
+            03:59。填写活动资源时只计入一次。
+          </p>
+        </section>
+      )}
       <div className="metrics">
         <Metric
           label={`${currentVersion} 总资源`}
@@ -948,6 +973,14 @@ function TargetsPage({
           .targets.find((t) => t.id === targetId)!,
       );
     });
+  const fullVersionBanner = (target: Target) =>
+    data.banners.find(
+      (banner) =>
+        banner.version === target.targetVersion &&
+        banner.featured === target.name &&
+        banner.channel === target.channel &&
+        banner.period === "version",
+    );
   const setTargetName = (targetId: string, name: string) =>
     update((d) => {
       const target = d.plans
@@ -958,11 +991,9 @@ function TargetsPage({
       if (prediction) {
         target.targetVersion = prediction.version;
         target.targetPhase = prediction.phase;
-        target.stopDate = targetDateForSelection(
-          d,
-          prediction.version,
-          prediction.phase,
-        );
+        target.stopDate =
+          prediction.banner?.end ??
+          targetDateForSelection(d, prediction.version, prediction.phase);
       }
     });
   const addTarget = (channel: Channel) =>
@@ -990,7 +1021,9 @@ function TargetsPage({
           }),
           targetVersion: version,
           targetPhase: phase,
-          stopDate: targetDateForSelection(d, version, phase),
+          stopDate:
+            prediction?.banner?.end ??
+            targetDateForSelection(d, version, phase),
           continueOnSuccess: true,
           skipped: false,
         });
@@ -1108,11 +1141,13 @@ function TargetsPage({
                             if (prediction) {
                               x.targetVersion = prediction.version;
                               x.targetPhase = prediction.phase;
-                              x.stopDate = targetDateForSelection(
-                                d,
-                                prediction.version,
-                                prediction.phase,
-                              );
+                              x.stopDate =
+                                prediction.banner?.end ??
+                                targetDateForSelection(
+                                  d,
+                                  prediction.version,
+                                  prediction.phase,
+                                );
                             }
                           }
                         })
@@ -1192,32 +1227,37 @@ function TargetsPage({
                       onChange={(v) =>
                         set(t.id, (x) => {
                           x.targetVersion = v;
-                          x.stopDate = targetDateForSelection(
-                            data,
-                            v,
-                            x.targetPhase,
-                          );
+                          x.stopDate =
+                            fullVersionBanner(x)?.end ??
+                            targetDateForSelection(data, v, x.targetPhase);
                         })
                       }
                     />
-                    <Select
-                      label="目标期数"
-                      value={String(t.targetPhase)}
-                      options={[
-                        { value: "1", label: "第 1 期" },
-                        { value: "2", label: "第 2 期" },
-                      ]}
-                      onChange={(v) =>
-                        set(t.id, (x) => {
-                          x.targetPhase = Number(v) === 1 ? 1 : 2;
-                          x.stopDate = targetDateForSelection(
-                            data,
-                            x.targetVersion,
-                            x.targetPhase,
-                          );
-                        })
-                      }
-                    />
+                    {fullVersionBanner(t) ? (
+                      <label className="field">
+                        <span>目标期数</span>
+                        <output>全版本</output>
+                      </label>
+                    ) : (
+                      <Select
+                        label="目标期数"
+                        value={String(t.targetPhase)}
+                        options={[
+                          { value: "1", label: "第 1 期" },
+                          { value: "2", label: "第 2 期" },
+                        ]}
+                        onChange={(v) =>
+                          set(t.id, (x) => {
+                            x.targetPhase = Number(v) === 1 ? 1 : 2;
+                            x.stopDate = targetDateForSelection(
+                              data,
+                              x.targetVersion,
+                              x.targetPhase,
+                            );
+                          })
+                        }
+                      />
+                    )}
                     <Field
                       label="最多投入抽数"
                       value={t.maxPulls}
@@ -1233,19 +1273,17 @@ function TargetsPage({
                       <span>版本计算的截止日期</span>
                       <output>{t.stopDate}</output>
                       <small>
-                        {t.targetVersion} 第 {t.targetPhase} 期
+                        {t.targetVersion}{" "}
+                        {fullVersionBanner(t)
+                          ? "全版本"
+                          : `第 ${t.targetPhase} 期`}
                       </small>
                     </label>
                     <label className="field">
                       <span>未来版本预测</span>
                       <output>
                         {targetPredictions(data, t.name, t.channel, 3)
-                          .map(
-                            (prediction) =>
-                              `${prediction.version} 第 ${prediction.phase} 期 ${pct(
-                                prediction.probability,
-                              )}`,
-                          )
+                          .map(predictionLabel)
                           .join(" · ") || "暂无有效预测"}
                       </output>
                       <small>
@@ -1574,7 +1612,11 @@ function TimelinePage({
                         <div className="phase-card-top">
                           <div>
                             <span className="phase-kicker">
-                              {active ? "进行中" : "版本卡池"}
+                              {active
+                                ? "进行中"
+                                : group.start > today()
+                                  ? "即将开放"
+                                  : "已结束"}
                             </span>
                             <h3>
                               Version {group.version}
@@ -1613,7 +1655,10 @@ function TimelinePage({
                           target="_blank"
                           rel="noreferrer"
                         >
-                          资料来自 BWiki ↗
+                          {items[0]?.official && items[0].source
+                            ? "官方公告"
+                            : "卡池资料"}{" "}
+                          ↗
                         </a>
                       </article>
                     );
@@ -1737,7 +1782,10 @@ function TimelinePage({
                         target="_blank"
                         rel="noreferrer"
                       >
-                        查看 BWiki 资料 ↗
+                        {first.official && first.source
+                          ? "官方公告"
+                          : "卡池资料"}{" "}
+                        ↗
                       </a>
                     </article>
                   );
@@ -1771,7 +1819,11 @@ function TimelinePage({
                 <div>
                   {row.history.map((record) => (
                     <small key={`${record.recordKey}:${record.kind}`}>
-                      {record.version} 第 {record.phase} 期 · {record.start}
+                      {record.version}{" "}
+                      {record.period === "version"
+                        ? "全版本"
+                        : `第 ${record.phase} 期`}{" "}
+                      · {record.start}
                       {record.kind === "special" ? "（特殊）" : ""}
                     </small>
                   ))}
@@ -1796,9 +1848,7 @@ function TimelinePage({
                   {row.predictions.length ? (
                     row.predictions.map((prediction) => (
                       <small key={`${prediction.version}:${prediction.phase}`}>
-                        {prediction.kind === "debut" ? "预计实装" : "预计复刻"}
-                        ：{prediction.version} 第 {prediction.phase} 期 ·{" "}
-                        {pct(prediction.probability)}
+                        {predictionLabel(prediction)}
                       </small>
                     ))
                   ) : (
